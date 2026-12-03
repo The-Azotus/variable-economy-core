@@ -37,11 +37,9 @@ An add-on's package is there only when that add-on is installed, so check its mo
 
 ## Depending on Variable Economy
 
-Core and each add-on live in their own repositories and are released separately, each with its own version. The released mod jars are on CurseForge. Use core **0.6.0** or later: 0.5.0, the first version with an API, was Dynamic-Economy, before the mod was renamed and split, and its API is gone (see the [changelog](#changelog)).
+Core and each add-on live in their own repositories and are released separately, each with its own version. Use core **0.6.0** or later: 0.5.0, the first version with an API, was Dynamic-Economy, before the mod was renamed and split, and its API is gone (see the [changelog](#changelog)).
 
-Depend on the released jars through [CurseMaven](https://www.cursemaven.com/), as `curse.maven:<name>-<project id>:<file id>` (the name is yours to choose; the IDs are CurseForge's). Core is CurseForge project **1818087**; its 0.6.3 file is 9777943, so core 0.6.3 is `curse.maven:variable-economy-1818087:9777943`. Each add-on's guide gives its own IDs. CurseMaven serves only the mod jars, without sources or javadoc.
-
-For the sources and javadoc, or to build against an unreleased core, publish core to your local Maven from this repository: clone it, check out the tag you target (tags start with `v`, such as `v0.6.1`), and run `gradlew publishToMavenLocal`. That publishes `variableeconomy:core:<version>`, the version without the `v` (`0.6.1`), with a sources jar and a javadoc jar, so your IDE shows the javadoc and the source. The javadoc covers only core's API packages. Each add-on's repository publishes its own artifact the same way (`variableeconomy:market:<version>` and so on), and its guide says how to use it.
+Build against core from source: clone this repository, check out the release you target (tags start with `v`, such as `v0.6.3`), and run `gradlew publishToMavenLocal`. That publishes `variableeconomy:core:<version>` to your local Maven, the version without the `v` (`0.6.3`), with a sources jar and a javadoc jar, so your IDE shows the javadoc and the source. The javadoc covers only core's API packages. Each add-on's repository publishes its own artifact the same way (`variableeconomy:market:<version>` and so on), and its guide says how to use it. Players get the mods from CurseForge; the jar you build here is the same mod.
 
 ### Gradle
 
@@ -51,9 +49,8 @@ Groovy (`build.gradle`):
 
 ```groovy
 repositories {
-    exclusiveContent {
-        forRepository { maven { url = 'https://cursemaven.com' } }
-        filter { includeGroup 'curse.maven' }
+    mavenLocal {
+        content { includeGroup 'variableeconomy' }
     }
 }
 
@@ -63,8 +60,8 @@ configurations {
 }
 
 dependencies {
-    compileOnly 'curse.maven:variable-economy-1818087:9777943'
-    localRuntime 'curse.maven:variable-economy-1818087:9777943'
+    compileOnly 'variableeconomy:core:0.6.3'
+    localRuntime 'variableeconomy:core:0.6.3'
 }
 ```
 
@@ -72,9 +69,8 @@ Kotlin (`build.gradle.kts`):
 
 ```kotlin
 repositories {
-    exclusiveContent {
-        forRepository { maven("https://cursemaven.com") }
-        filter { includeGroup("curse.maven") }
+    mavenLocal {
+        content { includeGroup("variableeconomy") }
     }
 }
 
@@ -82,14 +78,12 @@ val localRuntime: Configuration by configurations.creating
 configurations.runtimeClasspath { extendsFrom(localRuntime) }
 
 dependencies {
-    compileOnly("curse.maven:variable-economy-1818087:9777943")
-    localRuntime("curse.maven:variable-economy-1818087:9777943")
+    compileOnly("variableeconomy:core:0.6.3")
+    localRuntime("variableeconomy:core:0.6.3")
 }
 ```
 
-From your local Maven instead (after `gradlew publishToMavenLocal` here), the repository is `mavenLocal()` with `includeGroup 'variableeconomy'`, and core is `variableeconomy:core:0.6.3`; that one comes with its sources and javadoc.
-
-- The `exclusiveContent` block takes only that group from that repository, and nothing else from it.
+- The `content` block takes only the `variableeconomy` group from your local Maven, and nothing else from it.
 - The published POM names no dependencies. Core's own optional dependencies (FTB Teams, ProgressiveStages, KubeJS) aren't pulled in: add one to your dev runtime yourself if your add-on works with it. An add-on you build against too (the market, say) is a dependency of its own, next to core.
 - To try your add-on against unreleased changes, run `gradlew publishToMavenLocal` on the branch you want instead of a tag; it publishes that branch's `mod_version` from `gradle.properties`.
 
@@ -505,6 +499,8 @@ final class EconomyHooks {
 To use the market as well (show an item's price, sell turned-in items for a player, count items sold for a quest), add a second class for everything that touches `variableeconomy.market.api`, behind its own check of `variable_economy_market`, as the [market's guide](https://github.com/The-Azotus/variable-economy-market/blob/main/docs/api.md) describes.
 
 ## Changelog
+
+- **Unreleased:** the guide no longer offers the jars through CurseMaven: build against core from source, as [Depending on Variable Economy](#depending-on-variable-economy) describes. Nothing in the API changed.
 
 - **0.6.3 (2026-11-23):** new `Accounts.name(server, player)`, a player's name from everything core knows, including the names it remembers for players vanilla's name cache has forgotten. An add-on that calls it requires core 0.6.3 or later in its `neoforge.mods.toml`.
 

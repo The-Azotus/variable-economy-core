@@ -186,18 +186,17 @@ Core has a server-side Java API in `variableeconomy.core.api` (events in `variab
 
 ### Depending on core
 
-The released jars are on CurseForge (core is project 1818087) and can be used through [CurseMaven](https://www.cursemaven.com/):
+Build against core from source: clone this repository, check out the release you target (such as `v0.6.3`) and run `gradlew publishToMavenLocal`. That publishes `variableeconomy:core:<version>` to your local Maven, with its sources and javadoc:
 
 ```groovy
 repositories {
-    exclusiveContent {
-        forRepository { maven { url = 'https://cursemaven.com' } }
-        filter { includeGroup 'curse.maven' }
+    mavenLocal {
+        content { includeGroup 'variableeconomy' }
     }
 }
 
 dependencies {
-    compileOnly 'curse.maven:variable-economy-1818087:<file id>'
+    compileOnly 'variableeconomy:core:0.6.3'
 }
 ```
 
@@ -212,7 +211,7 @@ Then declare core in your `neoforge.mods.toml`:
     side="BOTH"
 ```
 
-For sources and javadoc, clone this repository and run `gradlew publishToMavenLocal`; it publishes `variableeconomy:core:<version>`. The [add-on guide](docs/api.md#depending-on-variable-economy) gives the file IDs, the Kotlin version, and how to keep core an optional dependency.
+The [add-on guide](docs/api.md#depending-on-variable-economy) gives the Kotlin version, putting core on your dev runtime, and how to keep core an optional dependency.
 
 ### The API
 
